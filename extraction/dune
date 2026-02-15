@@ -1,0 +1,10 @@
+(rocq.extraction
+ (prelude Extract)
+ (extracted_modules
+  Datatypes PrimInt63 Uint63Axioms List
+  Types Bitboard Board Attacks MoveGen Eval Search Engine)
+ (theories Stdlib ChessRocq))
+
+(executable
+ (name main)
+ (libraries zarith rocq-runtime.kernel))

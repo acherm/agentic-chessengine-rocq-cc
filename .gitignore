@@ -1,0 +1,16 @@
+_build/
+*.vo
+*.vos
+*.vok
+*.glob
+*.aux
+*.o
+*.a
+*.cmx
+*.cmi
+*.cmo
+*.cma
+*.cmxa
+chess_rocq
+*.pgn
+.claude/
