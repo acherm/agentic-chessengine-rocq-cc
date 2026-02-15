@@ -189,32 +189,40 @@ let () =
       pos := apply_moves new_pos move_tokens
 
     | "go" :: params ->
-      let depth = ref default_depth in
+      let explicit_depth = ref 0 in
+      let wtime = ref 0 in
+      let btime = ref 0 in
       let rec parse_params = function
         | "depth" :: d :: rest ->
-          depth := int_of_string d;
+          explicit_depth := int_of_string d;
           parse_params rest
-        | "wtime" :: wt :: "btime" :: bt :: rest ->
-          let our_time = match (!pos).side_to_move with
-            | White -> int_of_string wt
-            | Black -> int_of_string bt
-          in
-          if our_time > 60000 then depth := 5
-          else if our_time > 30000 then depth := 4
-          else if our_time > 10000 then depth := 3
-          else depth := 2;
+        | "wtime" :: t :: rest ->
+          wtime := (try int_of_string t with _ -> 0);
           parse_params rest
-        | "wtime" :: _ :: rest -> parse_params rest
-        | "btime" :: _ :: rest -> parse_params rest
-        | "winc" :: _ :: rest -> parse_params rest
-        | "binc" :: _ :: rest -> parse_params rest
-        | "movetime" :: _ :: rest -> parse_params rest
-        | "movestogo" :: _ :: rest -> parse_params rest
+        | "btime" :: t :: rest ->
+          btime := (try int_of_string t with _ -> 0);
+          parse_params rest
+        | "winc" :: _ :: rest | "binc" :: _ :: rest
+        | "movestogo" :: _ :: rest | "movetime" :: _ :: rest ->
+          parse_params rest
         | _ :: rest -> parse_params rest
         | [] -> ()
       in
       parse_params params;
-      (match engine_move !pos !depth with
+      let depth =
+        if !explicit_depth > 0 then !explicit_depth
+        else
+          let our_time = match (!pos).side_to_move with
+            | White -> !wtime
+            | Black -> !btime
+          in
+          if our_time <= 0 then default_depth  (* no time info: use default *)
+          else if our_time >= 60000 then 5
+          else if our_time >= 20000 then 4
+          else if our_time >= 5000 then 3
+          else 2
+      in
+      (match engine_move !pos depth with
        | Some m ->
          Printf.printf "bestmove %s\n" (move_to_uci m);
          flush stdout
