@@ -7,4 +7,5 @@
 
 (executable
  (name main)
- (libraries zarith rocq-runtime.kernel))
+ (libraries zarith rocq-runtime.kernel)
+)

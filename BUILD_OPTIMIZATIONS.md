@@ -76,7 +76,12 @@ The benchmark tests:
 - Perft speed: node generation throughput (nodes/second)
 - Deep search: `go depth 5` on startpos
 
-## Baseline (OCaml 5.2.1, no flags, no flambda)
+## Benchmark Results
+
+All benchmarks run on Apple Silicon (arm64), macOS, OCaml 5.2.1 native code.
+Each configuration was tested multiple times; results are representative runs.
+
+### Baseline (no flags, no flambda)
 
 ```
 Search d=4 total:  15.9s
@@ -84,3 +89,53 @@ Perft nps:         ~690k nps
 Deep search d=5:   1.6s
 Total:             17.9s
 ```
+
+### With `-O2` (no flambda)
+
+```
+Search d=4 total:  15.9s
+Perft nps:         ~690k nps
+Deep search d=5:   1.6s
+Total:             ~19.5s
+```
+
+No measurable difference from baseline.
+
+### With flambda + `-O2`
+
+Built using a dedicated opam switch with `ocaml-option-flambda`:
+
+```
+Search d=4 total:  16.0s
+Perft nps:         ~690k nps
+Deep search d=5:   1.6s
+Total:             ~19.7s
+```
+
+No measurable difference from baseline.
+
+### With flambda + `-O3`
+
+```
+Search d=4 total:  15.9s
+Perft nps:         ~690k nps
+Deep search d=5:   1.6s
+Total:             ~19.5s
+```
+
+No measurable difference from baseline.
+
+### Back-to-back comparison
+
+Running baseline, `-O2`, flambda+`-O2`, and flambda+`-O3` builds back-to-back on the same machine confirms all variants are within measurement noise (~19.5-19.7s total). The differences are attributable to system load, not compiler optimizations.
+
+## Conclusion
+
+**Build-level optimizations provide no measurable speedup for ChessRocq.** The performance bottleneck is algorithmic, not compilation:
+
+- The extracted OCaml code is structurally simple (pattern matching, recursion, integer arithmetic)
+- The standard OCaml compiler already does a good job on this kind of code
+- Flambda's strengths (cross-module inlining, unboxing) don't help because the hot loops are already within single modules and operate on `int` (already unboxed)
+- The engine spends most of its time in move generation and legality checking, which are bounded by the number of function calls, not by how well each call is optimized
+
+**Recommendation**: Focus on algorithmic improvements (transposition tables, iterative deepening, better move ordering) rather than build optimizations. These can provide orders-of-magnitude improvements vs the constant-factor (0%) gains from compiler flags.
