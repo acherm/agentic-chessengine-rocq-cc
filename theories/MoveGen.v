@@ -349,3 +349,16 @@ Definition is_checkmate (pos : Position) : bool :=
 Definition is_stalemate (pos : Position) : bool :=
   andb (negb (is_in_check pos (side_to_move pos)))
        (match gen_legal_moves pos with nil => true | _ => false end).
+
+(** Capture detection *)
+Definition is_capture_move (pos : Position) (m : Move) : bool :=
+  orb (bb_test (color_pieces pos (opp_color (side_to_move pos))) (move_to m))
+      (flag_eqb (move_flag m) FlagEnPassant).
+
+(** Generate legal capture moves only.
+    Optimization: filter to captures first (cheap), then check legality
+    only on the captures (expensive). This avoids legality-checking
+    all quiet moves when we only need captures. *)
+Definition gen_capture_moves (pos : Position) : list Move :=
+  let pseudo_caps := List.filter (fun m => is_capture_move pos m) (gen_pseudo_legal_moves pos) in
+  List.filter (is_legal pos) pseudo_caps.

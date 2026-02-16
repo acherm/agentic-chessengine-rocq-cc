@@ -121,6 +121,8 @@ Definition eval_side (pos : Position) (c : Color) : int :=
   let s := add s (eval_piece Rook) in
   let s := add s (eval_piece Queen) in
   let s := add s (eval_piece King) in
+  (* Bishop pair bonus *)
+  let s := if leb 2 (bb_popcount (get_piece_bb pos c Bishop)) then add s 30 else s in
   s.
 
 (** Evaluate position relative to side to move.

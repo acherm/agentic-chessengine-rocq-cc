@@ -217,9 +217,9 @@ let () =
             | Black -> !btime
           in
           if our_time <= 0 then default_depth  (* no time info: use default *)
-          else if our_time >= 60000 then 5
-          else if our_time >= 20000 then 4
-          else if our_time >= 5000 then 3
+          else if our_time >= 30000 then 5
+          else if our_time >= 8000 then 4
+          else if our_time >= 2000 then 3
           else 2
       in
       (match engine_move !pos depth with
