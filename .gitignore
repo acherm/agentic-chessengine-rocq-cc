@@ -14,3 +14,15 @@ _build/
 chess_rocq
 *.pgn
 .claude/
+
+# --- agentic-chessengine ignore (auto-added) ---
+_build/
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+.coq-native/
+*.cmi
+*.cmo
+*.cmx
